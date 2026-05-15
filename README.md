@@ -31,7 +31,11 @@ fnol_agent/
 samples/
   fast_track.txt
   injury_claim.txt
+  manual_review_missing.txt
   suspicious_claim.txt
+output/
+  acord_pdf_result.json
+  assessment_brief_result.json
 requirements.txt
 ```
 
@@ -45,6 +49,20 @@ pip install -r requirements.txt
 
 The app can process TXT files without dependencies. `pypdf` is only needed for
 PDF input.
+
+## Provided PDF Verification
+
+Both PDFs in the project root were scanned with the CLI:
+
+```bash
+python -m fnol_agent.cli "Assessment_Brief_Synapx.pdf" --pretty
+python -m fnol_agent.cli "ACORD-Automobile-Loss-Notice-12.05.16.pdf" --pretty
+```
+
+The assessment brief is not a claim document, and the ACORD file is a blank
+loss-notice template. The agent therefore avoids extracting label text as claim
+data, reports mandatory claim fields as missing, and routes both to
+`Manual review`. Saved verification outputs are available in `output/`.
 
 ## Run
 

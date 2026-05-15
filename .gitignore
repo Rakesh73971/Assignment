@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 output.json
+fnol_agent/fnol_processor.py
+fnol_agent/sample_documents/
+output/results.json
+output/sample_documents_results.json

@@ -6,23 +6,38 @@ from pathlib import Path
 from typing import Any
 
 
-FIELD_PATTERNS = {
-    "policyNumber": [r"policy\s*(?:number|no\.?|#)\s*[:\-]\s*(.+)"],
-    "policyholderName": [r"policyholder\s*(?:name)?\s*[:\-]\s*(.+)", r"insured\s*(?:name)?\s*[:\-]\s*(.+)"],
-    "effectiveDates": [r"effective\s*dates?\s*[:\-]\s*(.+)", r"policy\s*period\s*[:\-]\s*(.+)"],
-    "incidentDate": [r"incident\s*date\s*[:\-]\s*(.+)", r"date\s*of\s*loss\s*[:\-]\s*(.+)"],
-    "incidentTime": [r"incident\s*time\s*[:\-]\s*(.+)", r"time\s*of\s*loss\s*[:\-]\s*(.+)"],
-    "incidentLocation": [r"incident\s*location\s*[:\-]\s*(.+)", r"location\s*[:\-]\s*(.+)"],
-    "description": [r"description\s*[:\-]\s*(.+)", r"loss\s*description\s*[:\-]\s*(.+)"],
-    "claimant": [r"claimant\s*[:\-]\s*(.+)"],
-    "thirdParties": [r"third\s*part(?:y|ies)\s*[:\-]\s*(.+)"],
-    "contactDetails": [r"contact\s*(?:details|info|information)?\s*[:\-]\s*(.+)"],
-    "assetType": [r"asset\s*type\s*[:\-]\s*(.+)", r"vehicle\s*type\s*[:\-]\s*(.+)"],
-    "assetId": [r"asset\s*(?:id|identifier)\s*[:\-]\s*(.+)", r"vehicle\s*(?:id|registration|reg\.?)\s*[:\-]\s*(.+)"],
-    "estimatedDamage": [r"estimated\s*damage\s*[:\-]\s*(.+)", r"damage\s*estimate\s*[:\-]\s*(.+)"],
-    "claimType": [r"claim\s*type\s*[:\-]\s*(.+)"],
-    "attachments": [r"attachments?\s*[:\-]\s*(.+)"],
-    "initialEstimate": [r"initial\s*estimate\s*[:\-]\s*(.+)"],
+FIELD_LABELS = {
+    "policyNumber": ("policy number", "policy no", "policy #"),
+    "policyholderName": ("policyholder name", "policyholder", "insured name"),
+    "effectiveDates": ("effective dates", "effective date", "policy period"),
+    "incidentDate": ("incident date", "date of loss", "date"),
+    "incidentTime": ("incident time", "time of loss", "time"),
+    "incidentLocation": ("incident location", "location of loss", "location"),
+    "description": ("description", "loss description", "description of accident"),
+    "claimant": ("claimant",),
+    "thirdParties": ("third parties", "third party"),
+    "contactDetails": ("contact details", "contact info", "contact information"),
+    "assetType": ("asset type", "vehicle type", "type"),
+    "assetId": ("asset id", "asset identifier", "vehicle id", "vehicle registration", "vin", "v.i.n."),
+    "estimatedDamage": ("estimated damage", "damage estimate", "estimate amount"),
+    "claimType": ("claim type", "line of business"),
+    "attachments": ("attachments", "attachment"),
+    "initialEstimate": ("initial estimate",),
+}
+
+LABEL_WORDS = {
+    "agency",
+    "carrier",
+    "claimant",
+    "contact",
+    "description",
+    "effective",
+    "estimate",
+    "insured",
+    "location",
+    "policy",
+    "remarks",
+    "vehicle",
 }
 
 MANDATORY_FIELDS = [
@@ -87,36 +102,66 @@ def process_document_text(text: str) -> dict[str, Any]:
 
 
 def extract_fields(text: str) -> dict[str, Any]:
-    normalized_text = normalize_text(text)
+    lines = normalize_lines(text)
     fields: dict[str, Any] = {}
 
-    for field, patterns in FIELD_PATTERNS.items():
-        value = first_match(normalized_text, patterns)
-        if value:
+    for line in lines:
+        parsed = parse_field_line(line)
+        if not parsed:
+            continue
+        field, value = parsed
+        if field not in fields and is_credible_value(field, value):
             fields[field] = coerce_field(field, value)
 
     return fields
 
 
-def normalize_text(text: str) -> str:
+def normalize_lines(text: str) -> list[str]:
     cleaned_lines = []
     for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
         stripped = re.sub(r"\s+", " ", line).strip()
         if stripped:
             cleaned_lines.append(stripped)
-    return "\n".join(cleaned_lines)
+    return cleaned_lines
 
 
-def first_match(text: str, patterns: list[str]) -> str | None:
-    for pattern in patterns:
-        match = re.search(pattern, text, flags=re.IGNORECASE | re.MULTILINE)
-        if match:
-            return clean_value(match.group(1))
+def parse_field_line(line: str) -> tuple[str, str] | None:
+    if ":" not in line:
+        return None
+    label, value = line.split(":", 1)
+    normalized_label = normalize_label(label)
+    for field, labels in FIELD_LABELS.items():
+        if normalized_label in labels:
+            return field, clean_value(value)
     return None
+
+
+def normalize_label(label: str) -> str:
+    label = label.strip().lower()
+    label = re.sub(r"^[\-*•\s]+", "", label)
+    label = re.sub(r"\s*\([^)]*\)", "", label)
+    label = re.sub(r"[^a-z0-9.# ]+", " ", label)
+    return re.sub(r"\s+", " ", label).strip()
 
 
 def clean_value(value: str) -> str:
     return value.strip().strip(" .;")
+
+
+def is_credible_value(field: str, value: str) -> bool:
+    if not value:
+        return False
+
+    lowered = value.lower()
+    if len(value) > 220:
+        return False
+    if sum(1 for word in LABEL_WORDS if word in lowered) >= 2:
+        return False
+    if field in {"estimatedDamage", "initialEstimate"}:
+        return parse_money(value) is not None
+    if field in {"incidentDate", "incidentTime"} and not re.search(r"\d", value):
+        return False
+    return True
 
 
 def coerce_field(field: str, value: str) -> Any:

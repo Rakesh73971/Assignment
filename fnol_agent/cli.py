@@ -34,7 +34,10 @@ def process_input(path: Path) -> dict[str, Any] | list[dict[str, Any]]:
                 result["sourceDocument"] = str(document)
                 results.append(result)
         return results
-    return process_path(path)
+    result = process_path(path)
+    if path.is_file():
+        result["sourceDocument"] = str(path)
+    return result
 
 
 if __name__ == "__main__":

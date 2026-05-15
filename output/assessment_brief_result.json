@@ -1,0 +1,24 @@
+{
+  "extractedFields": {},
+  "missingFields": [
+    "policyNumber",
+    "policyholderName",
+    "effectiveDates",
+    "incidentDate",
+    "incidentTime",
+    "incidentLocation",
+    "description",
+    "claimant",
+    "contactDetails",
+    "assetType",
+    "assetId",
+    "estimatedDamage",
+    "claimType",
+    "attachments",
+    "initialEstimate"
+  ],
+  "inconsistentFields": [],
+  "recommendedRoute": "Manual review",
+  "reasoning": "Mandatory field(s) missing: policyNumber, policyholderName, effectiveDates, incidentDate, incidentTime, incidentLocation, description, claimant, contactDetails, assetType, assetId, estimatedDamage, claimType, attachments, initialEstimate.",
+  "sourceDocument": "Assessment_Brief_Synapx.pdf"
+}
