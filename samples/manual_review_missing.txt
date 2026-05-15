@@ -1,0 +1,15 @@
+Policy Number: POL-44012
+Policyholder Name: Sara Khan
+Effective Dates: 2026-01-15 to 2027-01-14
+Incident Date: 2026-04-25
+Incident Time: 15:05
+Incident Location: Sector 62, Noida
+Description: Water damage reported after an overhead pipe leak.
+Claimant: Sara Khan
+Third Parties: Building maintenance team
+Contact Details: sara@example.com, +91-90000-44012
+Asset Type: Home contents
+Asset ID: HOME-44012
+Estimated Damage: ₹31,000
+Claim Type: property
+Initial Estimate: ₹28,000

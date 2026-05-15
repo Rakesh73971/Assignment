@@ -1,0 +1,16 @@
+Policy Number: POL-10045
+Policyholder Name: Aarav Mehta
+Effective Dates: 2026-01-01 to 2026-12-31
+Incident Date: 2026-04-10
+Incident Time: 09:35
+Incident Location: MG Road, Bengaluru
+Description: Minor rear bumper damage after a low-speed collision.
+Claimant: Aarav Mehta
+Third Parties: None reported
+Contact Details: aarav@example.com, +91-90000-10045
+Asset Type: Vehicle
+Asset ID: KA01AB1234
+Estimated Damage: ₹18,500
+Claim Type: vehicle
+Attachments: photos, repair estimate
+Initial Estimate: ₹18,500

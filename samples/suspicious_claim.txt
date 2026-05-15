@@ -1,0 +1,16 @@
+Policy Number: POL-33090
+Policyholder Name: Vikram Rao
+Effective Dates: 2026-03-01 to 2027-02-28
+Incident Date: 2026-04-22
+Incident Time: 01:15
+Incident Location: Outer Ring Road, Hyderabad
+Description: Damage pattern appears inconsistent with reported impact and may be staged.
+Claimant: Vikram Rao
+Third Parties: Unknown
+Contact Details: vikram@example.com, +91-90000-33090
+Asset Type: Vehicle
+Asset ID: TS09XY7788
+Estimated Damage: ₹21,000
+Claim Type: vehicle
+Attachments: photos
+Initial Estimate: ₹21,000
